@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIKBOOST Studio — Control Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #050811;
+      --bg-surface: rgba(13, 19, 33, 0.72);
+      --bg-surface-elevated: rgba(20, 29, 49, 0.86);
+      --bg-surface-solid: #0f172a;
+      --bg-input: rgba(7, 11, 21, 0.85);
+      --bg-row-hover: rgba(56, 189, 248, 0.055);
+      --bg-pill: rgba(148, 163, 184, 0.09);
+
+      --border-subtle: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --border-highlight: rgba(255, 255, 255, 0.08);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --cyan: #25f4ee;
+      --cyan-blue: #38bdf8;
+      --rose: #fe2c55;
+      --rose-soft: #fb7185;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --violet: #a855f7;
+      --violet-bright: #c084fc;
+
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+
+      --shadow-card: 0 20px 45px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --shadow-float: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+      --grid-line: rgba(148, 163, 184, 0.045);
+    }
+
+    html[data-theme="light"] {
+      --bg-canvas: #f1f5f9;
+      --bg-surface: rgba(255, 255, 255, 0.84);
+      --bg-surface-elevated: rgba(255, 255, 255, 0.96);
+      --bg-surface-solid: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-row-hover: rgba(2, 132, 199, 0.05);
+      --bg-pill: rgba(15, 23, 42, 0.06);
+
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --border-highlight: rgba(255, 255, 255, 0.8);
+
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+
+      --cyan-blue: #0284c7;
+      --rose-soft: #e11d48;
+      --emerald-bright: #059669;
+      --amber-bright: #d97706;
+      --violet-bright: #7c3aed;
+
+      --shadow-card: 0 14px 34px -14px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --shadow-float: 0 24px 50px -12px rgba(15, 23, 42, 0.18);
+      --grid-line: rgba(15, 23, 42, 0.035);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.38);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 26px 18px 64px;
+      line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Ambient Background Mesh & Grid */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(ellipse 80% 65% at 50% 15%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 15%, #000 35%, transparent 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.42;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+
+    html[data-theme="light"] .orb {
+      opacity: 0.22;
+    }
+
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(37, 244, 238, 0.45), transparent 70%);
+      top: -140px;
+      left: -80px;
+    }
+
+    .orb-2 {
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, rgba(254, 44, 85, 0.38), transparent 70%);
+      top: -120px;
+      right: -100px;
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 520px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.26), transparent 70%);
+      bottom: -140px;
+      left: 30%;
+      animation-delay: -11s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, 22px) scale(1.08); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.18), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      font-size: 13px;
+      color: var(--text-primary);
+      backdrop-filter: blur(12px);
+    }
+
+    .demo-banner.active {
+      display: flex;
+    }
+
+    /* Top Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 18px 24px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-logo {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #090d16;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        -3px -3px 14px rgba(37, 244, 238, 0.28),
+        3px 3px 14px rgba(254, 44, 85, 0.28);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(37, 244, 238, 0.22), transparent 50%, rgba(254, 44, 85, 0.25));
+    }
+
+    .brand-logo svg {
+      position: relative;
+      width: 25px;
+      height: 25px;
+      filter: drop-shadow(-1.5px -1px 0px #25f4ee) drop-shadow(1.5px 1px 0px #fe2c55);
+      color: #ffffff;
+    }
+
+    .brand-info h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .version-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(37, 244, 238, 0.16), rgba(254, 44, 85, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--cyan-blue);
+    }
+
+    .brand-info p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Icon & Utility Buttons */
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: rgba(148, 163, 184, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.active-toggle {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.42);
+      color: var(--violet-bright);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Live Status Pill */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .status-badge .dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+
+    .status-badge.running {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: var(--emerald-bright);
+    }
+    .status-badge.running .dot {
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+    .status-badge.running .dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid #10b981;
+      animation: pingRing 1.7s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .status-badge.stopped {
+      background: rgba(244, 63, 94, 0.13);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--rose-soft);
+    }
+    .status-badge.stopped .dot {
+      background: #f43f5e;
+    }
+
+    .status-badge.offline {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.36);
+      color: var(--amber-bright);
+    }
+    .status-badge.offline .dot {
+      background: #f59e0b;
+    }
+
+    @keyframes pingRing {
+      75%, 100% { transform: scale(2); opacity: 0; }
+    }
+
+    /* API Config Collapsible Drawer */
+    .api-drawer {
+      display: none;
+      background: var(--bg-surface-elevated);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      animation: slideDown 0.2s ease-out;
+    }
+
+    .api-drawer.open {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .api-drawer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .api-drawer label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* KPI Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      opacity: 0.85;
+    }
+
+    .stat-card.card-cyan::before { background: linear-gradient(90deg, #25f4ee, #38bdf8, transparent); }
+    .stat-card.card-emerald::before { background: linear-gradient(90deg, #10b981, #34d399, transparent); }
+    .stat-card.card-amber::before { background: linear-gradient(90deg, #f59e0b, #fbbf24, transparent); }
+    .stat-card.card-rose::before { background: linear-gradient(90deg, #fe2c55, #a855f7, transparent); }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .card-cyan .stat-icon { background: rgba(56, 189, 248, 0.13); color: var(--cyan-blue); border: 1px solid rgba(56, 189, 248, 0.24); }
+    .card-emerald .stat-icon { background: rgba(16, 185, 129, 0.13); color: var(--emerald-bright); border: 1px solid rgba(16, 185, 129, 0.24); }
+    .card-amber .stat-icon { background: rgba(245, 158, 11, 0.13); color: var(--amber-bright); border: 1px solid rgba(245, 158, 11, 0.24); }
+    .card-rose .stat-icon { background: rgba(244, 63, 94, 0.13); color: var(--rose-soft); border: 1px solid rgba(244, 63, 94, 0.24); }
+
+    .stat-value {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .card-cyan .stat-value { color: var(--cyan-blue); }
+    .card-emerald .stat-value { color: var(--emerald-bright); }
+    .card-amber .stat-value { color: var(--amber-bright); }
+    .card-rose .stat-value { color: var(--rose-soft); }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Command Deck Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1.32fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .title-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: grid;
+      place-items: center;
+      color: var(--cyan-blue);
+    }
+
+    .title-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .card-hint {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .control-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select, input[type="text"] {
+      height: 42px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    select {
+      cursor: pointer;
+      padding-right: 30px;
+    }
+
+    select:hover, input[type="text"]:hover {
+      border-color: var(--border-strong);
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--cyan-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    /* Smart Target Input Wrapper */
+    .input-group {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-group input[type="text"] {
+      width: 100%;
+      padding-left: 38px;
+      padding-right: 92px;
+    }
+
+    .input-lead-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .input-lead-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .input-trail {
+      position: absolute;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .detect-chip {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 7px;
+      border-radius: 6px;
+      display: none;
+    }
+    .detect-chip.follow { display: inline-block; background: rgba(56, 189, 248, 0.18); color: var(--cyan-blue); }
+    .detect-chip.video { display: inline-block; background: rgba(244, 63, 94, 0.18); color: var(--rose-soft); }
+
+    .paste-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .paste-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Primary Action Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.42);
+    }
+    .btn-start:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-stop {
+      background: rgba(244, 63, 94, 0.13);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: var(--rose-soft);
+    }
+    .btn-stop:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -4px rgba(14, 165, 233, 0.4);
+    }
+    .btn-add:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* Table Toolbar & Filters */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      gap: 3px;
+    }
+
+    .filter-pill {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .pill-count {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      color: var(--text-muted);
+    }
+
+    .filter-pill.active .pill-count {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan-blue);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      height: 36px;
+      width: 205px;
+      padding-left: 32px;
+      padding-right: 12px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: rgba(5, 8, 17, 0.36);
+    }
+
+    html[data-theme="light"] .table-wrap {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.55);
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    html[data-theme="light"] th {
+      background: rgba(241, 245, 249, 0.9);
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+      transition: background 0.15s ease;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: var(--bg-row-hover);
+    }
+
+    .num-right {
+      text-align: right;
+    }
+
+    /* Target Cell */
+    .target-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .target-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(37, 244, 238, 0.18), rgba(254, 44, 85, 0.18));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .target-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .target-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .target-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .target-name:hover {
+      color: var(--cyan-blue);
+      text-decoration: underline;
+    }
+
+    .mini-action {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 2px;
+      border-radius: 5px;
+      display: inline-grid;
+      place-items: center;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .mini-action:hover {
+      color: var(--text-primary);
+      background: var(--bg-pill);
+    }
+    .mini-action svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .target-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .badge svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .badge-follow {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--cyan-blue);
+    }
+    .badge-like {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      color: var(--rose-soft);
+    }
+    .badge-view {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: var(--amber-bright);
+    }
+
+    .prov-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .prov-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .prov-tikfollowers { background: rgba(37, 244, 238, 0.11); border-color: rgba(37, 244, 238, 0.26); color: var(--cyan-blue); }
+    .prov-tikfames { background: rgba(168, 85, 247, 0.13); border-color: rgba(168, 85, 247, 0.28); color: var(--violet-bright); }
+    .prov-leofame { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.28); color: var(--amber-bright); }
+
+    /* Live Cooldown / Stream State Cell */
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .state-ready {
+      background: rgba(16, 185, 129, 0.13);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    .state-wait {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber-bright);
+      border: 1px solid rgba(245, 158, 11, 0.26);
+    }
+    .state-idle {
+      background: var(--bg-pill);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Metric Delta Stack */
+    .metric-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .gain-real {
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+    .gain-api {
+      color: var(--amber-bright);
+      font-weight: 700;
+    }
+    .delta-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .ok-pill {
+      display: inline-block;
+      min-width: 36px;
+      text-align: center;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-dim);
+    }
+
+    .empty-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .empty-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-desc {
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+
+    /* Footer Telemetry Bar */
+    .api-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 20px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .api-bar-left, .api-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .api-bar code {
+      color: var(--cyan-blue);
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+
+    .kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    /* Toast Stack */
+    .toast-stack {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 260px;
+      max-width: 380px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--bg-surface-elevated);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      animation: toastIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-item.leaving {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+
+    .toast-item.ok { border-left: 3.5px solid #10b981; }
+    .toast-item.err { border-left: 3.5px solid #f43f5e; }
+    .toast-item.info { border-left: 3.5px solid #38bdf8; }
+
+    .toast-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .toast-item.ok .toast-icon { background: rgba(16, 185, 129, 0.18); color: var(--emerald-bright); }
+    .toast-item.err .toast-icon { background: rgba(244, 63, 94, 0.18); color: var(--rose-soft); }
+    .toast-item.info .toast-icon { background: rgba(56, 189, 248, 0.18); color: var(--cyan-blue); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .spin {
+      animation: spin360 0.7s linear infinite;
+    }
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 14px 10px 48px; }
+      .header { padding: 15px 16px; border-radius: 18px; }
+      .card { padding: 16px; border-radius: 18px; }
+      .stat-card { padding: 16px; }
+      .stat-value { font-size: 24px; }
+      .control-row .btn, .control-row select { flex: 1; }
+      .search-box, .search-box input { width: 100%; }
+      .toolbar-right { width: 100%; justify-content: space-between; }
+      .hide-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="container">
+    <!-- Demo Preview Notice -->
+    <div id="demo-banner" class="demo-banner">
+      <span><strong>Chế độ xem thử (Demo):</strong> Đang hiển thị dữ liệu mô phỏng để bạn xem giao diện & hiệu ứng.</span>
+      <button class="icon-btn" onclick="toggleDemo(false)" style="height:30px; padding:0 12px;">Quay lại API thật</button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1Z"/>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h1>
+            TIKBOOST Studio
+            <span class="version-chip">Live Console</span>
+          </h1>
+          <p>Bảng điều khiển theo dõi tiến trình & quản lý mục tiêu TikTok theo thời gian thực</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-demo" class="icon-btn" onclick="toggleDemo()" title="Bật/tắt dữ liệu xem thử giao diện">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Demo</span>
+        </button>
+
+        <button id="btn-api-cfg" class="icon-btn" onclick="toggleApiDrawer()" title="Cấu hình địa chỉ Server API">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="hide-mobile">API</span>
+        </button>
+
+        <button id="btn-theme" class="icon-btn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <div id="status-badge" class="status-badge offline">
+          <span class="dot"></span>
+          <span id="status-text">Đang kết nối...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Collapsible API Config Drawer -->
+    <section id="api-drawer" class="api-drawer">
+      <div class="api-drawer-row">
+        <label for="api-url-input">Endpoint Backend (server.py / Cloudflare Tunnel):</label>
+        <input type="text" id="api-url-input" class="mono" style="flex:1; min-width:240px; height:38px;" placeholder="http://localhost:5000 hoặc https://api.nhphuhung.cv">
+        <button class="btn btn-add" style="height:38px; padding:0 16px;" onclick="saveApiUrl()">Lưu & Kết nối</button>
+        <button class="icon-btn" style="height:38px; border-radius:10px;" onclick="resetApiUrl()">Mặc định</button>
+      </div>
+    </section>
+
+    <!-- Summary KPI Cards -->
+    <section class="stats-grid">
+      <div class="stat-card card-cyan">
+        <div class="stat-top">
+          <span class="stat-label">Tổng mục tiêu</span>
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+        </div>
+        <div class="stat-value mono" id="stat-targets">0</div>
+        <div class="stat-sub">
+          <span id="stat-streams-sub">0 luồng nguồn hoạt động</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-emerald">
+        <div class="stat-top">
+          <span class="stat-label">Thực tăng (Real)</span>
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+        </div>
+        <div class="stat-value mono" id="stat-real">+0</div>
+        <div class="stat-sub">
+          <span id="stat-real-sub">Đối chiếu số liệu thực tế</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-amber">
+        <div class="stat-top">
+          <span class="stat-label">API báo tăng</span>
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+        </div>
+        <div class="stat-value mono" id="stat-api">+0</div>
+        <div>
+          <div class="stat-sub">
+            <span>Tỉ lệ thực / API</span>
+            <span class="mono" id="stat-ratio">0%</span>
+          </div>
+          <div class="mini-bar">
+            <div class="mini-bar-fill" id="stat-ratio-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card card-rose">
+        <div class="stat-top">
+          <span class="stat-label">Lượt gửi OK</span>
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+        </div>
+        <div class="stat-value mono" id="stat-ok">0</div>
+        <div class="stat-sub">
+          <span id="stat-ready-sub">0 sẵn sàng · 0 chờ hồi</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Command Controls -->
+    <section class="controls-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </span>
+            Điều khiển tiến trình
+          </div>
+          <span class="card-hint" id="proc-hint">Chờ lệnh khởi chạy</span>
+        </div>
+        <div class="control-row">
+          <select id="mode" title="Chọn chế độ chạy">
+            <option value="auto">Chế độ: Auto (Tự nhận diện)</option>
+            <option value="follow">Chỉ Follow</option>
+            <option value="like">Chỉ Like</option>
+            <option value="view">Chỉ View</option>
+            <option value="like+view">Like + View</option>
+          </select>
+
+          <select id="web-provider" title="Chọn nguồn chạy">
+            <option value="all">Nguồn: Tất cả (3 web)</option>
+            <option value="tikfollowers">TikFollowers</option>
+            <option value="tikfames">TikFames</option>
+            <option value="leofame">Leofame</option>
+          </select>
+
+          <button id="btn-start" class="btn btn-start" onclick="startTool()">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Bật Tool
+          </button>
+
+          <button id="btn-stop" class="btn btn-stop" onclick="stopTool()">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            Dừng
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+            Thêm mục tiêu mới
+          </div>
+          <span class="card-hint">Tự nạp vào hàng đợi sau ~10s</span>
+        </div>
+        <div class="control-row">
+          <div class="input-group">
+            <span class="input-lead-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+            </span>
+            <input
+              type="text"
+              id="target-input"
+              placeholder="Nhập @username, link video TikTok hoặc nhiều mục (cách dấu phẩy)..."
+              oninput="detectInputKind(this.value)"
+              onkeydown="if(event.key==='Enter') addTarget()"
+            >
+            <div class="input-trail">
+              <span id="detect-chip" class="detect-chip"></span>
+              <button type="button" class="paste-btn" onclick="pasteFromClipboard()" title="Dán nhanh từ Clipboard">Dán</button>
+            </div>
+          </div>
+          <button id="btn-add" class="btn btn-add" onclick="addTarget()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Thêm vào list
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Tasks Table -->
+    <section class="card">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="card-title">
+            <span class="title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </span>
+            Danh sách mục tiêu đang theo dõi
+          </div>
+
+          <div class="filter-pills" role="tablist" aria-label="Lọc theo loại">
+            <button class="filter-pill active" data-filter="all" onclick="setKindFilter('all')">
+              Tất cả <span class="pill-count mono" id="cnt-all">0</span>
+            </button>
+            <button class="filter-pill" data-filter="follow" onclick="setKindFilter('follow')">
+              Follow <span class="pill-count mono" id="cnt-follow">0</span>
+            </button>
+            <button class="filter-pill" data-filter="like" onclick="setKindFilter('like')">
+              Like <span class="pill-count mono" id="cnt-like">0</span>
+            </button>
+            <button class="filter-pill" data-filter="view" onclick="setKindFilter('view')">
+              View <span class="pill-count mono" id="cnt-view">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="search-input" placeholder="Tìm mục tiêu, nguồn..." oninput="renderTable()">
+          </div>
+
+          <button id="btn-group-view" class="icon-btn" style="border-radius:10px; height:36px;" onclick="toggleGroupView()" title="Gộp các nguồn của cùng 1 mục tiêu thành 1 dòng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span id="group-view-label">Gộp mục tiêu</span>
+          </button>
+
+          <button class="icon-btn" style="border-radius:10px; height:36px;" onclick="loadStatus(true)" title="Làm mới ngay (Phím R)">
+            <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Làm mới</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Loại</th>
+              <th>Mục tiêu</th>
+              <th>Nguồn (Web)</th>
+              <th>Trạng thái</th>
+              <th class="num-right">Gốc</th>
+              <th class="num-right">Hiện tại</th>
+              <th class="num-right">Thực tăng</th>
+              <th class="num-right">API báo</th>
+              <th class="num-right">Lần OK</th>
+            </tr>
+          </thead>
+          <tbody id="task-body">
+            <tr>
+              <td colspan="9" class="empty-state">
+                <div class="empty-box">
+                  <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                  </div>
+                  <div class="empty-title">Đang đồng bộ dữ liệu...</div>
+                  <div class="empty-desc">Đang kết nối tới máy chủ điều khiển.</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer Telemetry -->
+    <footer class="api-bar">
+      <div class="api-bar-left">
+        <span>Kết nối API: <code id="api-display" class="mono">http://localhost:5000</code></span>
+        <span id="ping-latency" class="mono" style="color:var(--text-dim);"></span>
+      </div>
+      <div class="api-bar-right">
+        <span class="hide-mobile">Phím tắt: <span class="kbd">/</span> nhập nhanh · <span class="kbd">R</span> làm mới</span>
+        <span id="last-updated">Chưa cập nhật</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    const DEFAULT_API_URL = (window.location.protocol.startsWith("http") && window.location.port === "5000")
+      ? window.location.origin
+      : "http://localhost:5000";
+
+    let API_URL = (localStorage.getItem("tikboost_api_url") || DEFAULT_API_URL).replace(/\/+$/, "");
+    let isDemoMode = false;
+    let isGroupedView = localStorage.getItem("tikboost_grouped") === "1";
+    let activeKindFilter = "all";
+    let latestTasks = [];
+    let isServerRunning = false;
+    let serverClockOffset = 0; // server_time - client_epoch_sec
+    const animatedValues = { targets: 0, real: 0, api: 0, ok: 0 };
+
+    // Init Theme & Controls
+    (function initUi() {
+      const savedTheme = localStorage.getItem("tikboost_theme") || "dark";
+      applyTheme(savedTheme);
+      document.getElementById("api-display").textContent = API_URL;
+      document.getElementById("api-url-input").value = API_URL;
+      updateGroupBtnState();
+    })();
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("tikboost_theme", theme);
+      const icon = document.getElementById("theme-icon");
+      if (theme === "light") {
+        icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+      } else {
+        icon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+      }
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    function toggleApiDrawer() {
+      const drawer = document.getElementById("api-drawer");
+      const btn = document.getElementById("btn-api-cfg");
+      drawer.classList.toggle("open");
+      btn.classList.toggle("active-toggle", drawer.classList.contains("open"));
+      if (drawer.classList.contains("open")) {
+        document.getElementById("api-url-input").focus();
+      }
+    }
+
+    function saveApiUrl() {
+      const val = document.getElementById("api-url-input").value.trim().replace(/\/+$/, "");
+      if (!val) {
+        showToast("Vui lòng nhập URL hợp lệ!", "err");
+        return;
+      }
+      API_URL = val;
+      localStorage.setItem("tikboost_api_url", API_URL);
+      document.getElementById("api-display").textContent = API_URL;
+      document.getElementById("api-drawer").classList.remove("open");
+      document.getElementById("btn-api-cfg").classList.remove("active-toggle");
+      if (isDemoMode) toggleDemo(false);
+      showToast("Đã lưu địa chỉ API mới!", "ok");
+      loadStatus(true);
+    }
+
+    function resetApiUrl() {
+      API_URL = DEFAULT_API_URL;
+      localStorage.removeItem("tikboost_api_url");
+      document.getElementById("api-url-input").value = API_URL;
+      document.getElementById("api-display").textContent = API_URL;
+      showToast("Đã khôi phục API mặc định", "info");
+      loadStatus(true);
+    }
+
+    // Toast Stack
+    function showToast(msg, type = "info") {
+      const stack = document.getElementById("toast-stack");
+      const item = document.createElement("div");
+      item.className = `toast-item ${type}`;
+
+      const iconSvg = type === "ok"
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>'
+        : type === "err"
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
+      item.innerHTML = `<span class="toast-icon">${iconSvg}</span><span>${escapeHtml(msg)}</span>`;
+      stack.appendChild(item);
+
+      setTimeout(() => {
+        item.classList.add("leaving");
+        setTimeout(() => item.remove(), 220);
+      }, 3200);
+    }
+
+    function fmt(n) {
+      if (n === null || n === undefined || n === "" || Number.isNaN(Number(n))) return "-";
+      return Number(n).toLocaleString("vi-VN");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function animateCounter(key, elId, targetVal, prefix = "") {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const startVal = animatedValues[key] ?? 0;
+      if (startVal === targetVal) {
+        el.textContent = prefix + fmt(targetVal);
+        return;
+      }
+      animatedValues[key] = targetVal;
+      const duration = 420;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const cur = Math.round(startVal + (targetVal - startVal) * eased);
+        el.textContent = prefix + fmt(cur);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function detectInputKind(val) {
+      const chip = document.getElementById("detect-chip");
+      const v = (val || "").trim();
+      if (!v) {
+        chip.className = "detect-chip";
+        chip.textContent = "";
+        return;
+      }
+      if (/\/video\/|\/photo\/|vm\.tiktok\.com|vt\.tiktok\.com|^\d{15,22}$/i.test(v)) {
+        chip.className = "detect-chip video";
+        chip.textContent = "Video";
+      } else {
+        chip.className = "detect-chip follow";
+        chip.textContent = "Profile";
+      }
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          const input = document.getElementById("target-input");
+          input.value = text.trim();
+          detectInputKind(input.value);
+          input.focus();
+          showToast("Đã dán nội dung từ Clipboard", "info");
+        }
+      } catch (_) {
+        showToast("Trình duyệt chặn quyền đọc Clipboard — hãy nhấn Ctrl+V", "err");
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text).then(() => {
+        showToast(`Đã sao chép: ${text}`, "ok");
+      }).catch(() => {});
+    }
+
+    function setKindFilter(kind) {
+      activeKindFilter = kind;
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === kind);
+      });
+      renderTable();
+    }
+
+    function toggleGroupView() {
+      isGroupedView = !isGroupedView;
+      localStorage.setItem("tikboost_grouped", isGroupedView ? "1" : "0");
+      updateGroupBtnState();
+      renderTable();
+    }
+
+    function updateGroupBtnState() {
+      const btn = document.getElementById("btn-group-view");
+      btn.classList.toggle("active-toggle", isGroupedView);
+      document.getElementById("group-view-label").textContent = isGroupedView ? "Đang gộp" : "Gộp mục tiêu";
+    }
+
+    function formatCountdown(sec) {
+      if (sec <= 0) return "Sẵn sàng";
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.floor(sec % 60);
+      if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function getDemoData() {
+      const now = Date.now() / 1000;
+      return {
+        running: true,
+        server_time: now,
+        tasks: [
+          {
+            target_id: "follow:hungnhp09",
+            provider: "tikfollowers",
+            kind: "follow",
+            username: "hungnhp09",
+            raw: "hungnhp09",
+            base_fl: 3671,
+            cur_fl: 5640,
+            real_total: 1969,
+            api_total: 4120,
+            last_real: 64,
+            last_api: 75,
+            ok: 71,
+            ready_at: now - 2,
+            note: ""
+          },
+          {
+            target_id: "follow:hungnhp09",
+            provider: "tikfames",
+            kind: "follow",
+            username: "hungnhp09",
+            raw: "hungnhp09",
+            base_fl: 3671,
+            cur_fl: 5640,
+            real_total: 1969,
+            api_total: 740,
+            last_real: 22,
+            last_api: 35,
+            ok: 21,
+            ready_at: now + 94,
+            note: "Cooldown"
+          },
+          {
+            target_id: "like:7449182736192837120",
+            provider: "tikfollowers",
+            kind: "like",
+            username: "hungnhp09",
+            aweme_id: "7449182736192837120",
+            raw: "https://www.tiktok.com/@hungnhp09/video/7449182736192837120",
+            base_fl: 1240,
+            cur_fl: 2890,
+            real_total: 1650,
+            api_total: 1920,
+            last_real: 45,
+            last_api: 50,
+            ok: 39,
+            ready_at: now + 28,
+            note: "Cooldown"
+          },
+          {
+            target_id: "view:7449182736192837120",
+            provider: "leofame",
+            kind: "view",
+            username: "hungnhp09",
+            aweme_id: "7449182736192837120",
+            raw: "https://www.tiktok.com/@hungnhp09/video/7449182736192837120",
+            base_fl: 15800,
+            cur_fl: 29450,
+            real_total: 13650,
+            api_total: 15000,
+            last_real: 450,
+            last_api: 500,
+            ok: 30,
+            ready_at: now - 5,
+            note: ""
+          }
+        ]
+      };
+    }
+
+    function toggleDemo(forceState) {
+      isDemoMode = typeof forceState === "boolean" ? forceState : !isDemoMode;
+      document.getElementById("demo-banner").classList.toggle("active", isDemoMode);
+      document.getElementById("btn-demo").classList.toggle("active-toggle", isDemoMode);
+      if (isDemoMode) {
+        applyStatusPayload(getDemoData(), 1);
+        showToast("Đã bật chế độ Demo xem thử giao diện", "info");
+      } else {
+        loadStatus(true);
+      }
+    }
+
+    function applyStatusPayload(data, latencyMs = null) {
+      const badge = document.getElementById("status-badge");
+      const statusText = document.getElementById("status-text");
+      const procHint = document.getElementById("proc-hint");
+
+      isServerRunning = Boolean(data.running);
+      if (data.server_time) {
+        serverClockOffset = Number(data.server_time) - (Date.now() / 1000);
+      }
+
+      badge.className = "status-badge " + (isServerRunning ? "running" : "stopped");
+      statusText.textContent = isDemoMode
+        ? "Demo đang chạy"
+        : (isServerRunning ? "Đang hoạt động" : "Đã dừng");
+      procHint.textContent = isServerRunning ? "Tiến trình đang chạy ngầm" : "Tiến trình đang nghỉ";
+
+      latestTasks = Array.isArray(data.tasks) ? data.tasks : [];
+
+      // Deduplicate real_total per target_id so multi-provider targets aren't triple-counted
+      const realByTarget = new Map();
+      let totalApi = 0;
+      let totalOk = 0;
+      let readyStreams = 0;
+      let waitStreams = 0;
+      const nowServer = Date.now() / 1000 + serverClockOffset;
+
+      const kindCounts = { all: 0, follow: 0, like: 0, view: 0 };
+
+      latestTasks.forEach(t => {
+        const key = t.target_id || `${t.kind || "follow"}:${t.username || t.aweme_id || t.raw}`;
+        const curReal = Number(t.real_total || 0);
+        if (!realByTarget.has(key) || curReal > realByTarget.get(key)) {
+          realByTarget.set(key, curReal);
+        }
+        totalApi += Number(t.api_total || 0);
+        totalOk += Number(t.ok || 0);
+
+        const rem = Number(t.ready_at || 0) - nowServer;
+        if (rem > 1) waitStreams++;
+        else readyStreams++;
+
+        const k = (t.kind || "follow").toLowerCase();
+        kindCounts.all++;
+        if (kindCounts[k] !== undefined) kindCounts[k]++;
+      });
+
+      let totalReal = 0;
+      realByTarget.forEach(v => { totalReal += v; });
+
+      animateCounter("targets", "stat-targets", realByTarget.size);
+      animateCounter("real", "stat-real", totalReal, "+");
+      animateCounter("api", "stat-api", totalApi, "+");
+      animateCounter("ok", "stat-ok", totalOk);
+
+      document.getElementById("stat-streams-sub").textContent =
+        `${fmt(latestTasks.length)} luồng nguồn đang theo dõi`;
+      document.getElementById("stat-real-sub").textContent =
+        realByTarget.size > 0
+          ? `Trung bình +${fmt(Math.round(totalReal / realByTarget.size))} / mục tiêu`
+          : "Đối chiếu số liệu thực tế";
+
+      const ratio = totalApi > 0 ? Math.min(100, Math.round((totalReal / totalApi) * 100)) : 0;
+      document.getElementById("stat-ratio").textContent = `${ratio}%`;
+      document.getElementById("stat-ratio-bar").style.width = `${ratio}%`;
+      document.getElementById("stat-ready-sub").textContent =
+        `${fmt(readyStreams)} sẵn sàng · ${fmt(waitStreams)} chờ hồi`;
+
+      document.getElementById("cnt-all").textContent = kindCounts.all;
+      document.getElementById("cnt-follow").textContent = kindCounts.follow;
+      document.getElementById("cnt-like").textContent = kindCounts.like;
+      document.getElementById("cnt-view").textContent = kindCounts.view;
+
+      renderTable();
+
+      const now = new Date();
+      document.getElementById("last-updated").textContent = "Đồng bộ lúc " + now.toLocaleTimeString("vi-VN");
+      document.getElementById("ping-latency").textContent =
+        latencyMs !== null ? `· ${latencyMs}ms` : "";
+    }
+
+    function buildTargetUrl(t) {
+      const raw = String(t.raw || "").trim();
+      if (/^https?:\/\//i.test(raw)) return raw;
+      const user = String(t.username || "").replace(/^@/, "").trim();
+      if (t.aweme_id && user) return `https://www.tiktok.com/@${encodeURIComponent(user)}/video/${encodeURIComponent(t.aweme_id)}`;
+      if (user) return `https://www.tiktok.com/@${encodeURIComponent(user)}`;
+      return "";
+    }
+
+    function providerBadgeHtml(prov) {
+      const p = String(prov || "tikfollowers").toLowerCase();
+      const cls = p.includes("fame") && !p.includes("leo")
+        ? "prov-tikfames"
+        : p.includes("leo")
+        ? "prov-leofame"
+        : "prov-tikfollowers";
+      const label = p === "tikfollowers" ? "TikFollowers" : p === "tikfames" ? "TikFames" : p === "leofame" ? "Leofame" : prov;
+      return `<span class="prov-chip ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function kindBadgeHtml(kind) {
+      const k = String(kind || "follow").toLowerCase();
+      if (k === "like") {
+        return `<span class="badge badge-like"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span>`;
+      }
+      if (k === "view") {
+        return `<span class="badge badge-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>View</span>`;
+      }
+      return `<span class="badge badge-follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Follow</span>`;
+    }
+
+    function getRowsForRender() {
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      let filtered = latestTasks.filter(t => {
+        const k = (t.kind || "follow").toLowerCase();
+        if (activeKindFilter !== "all" && k !== activeKindFilter) return false;
+        if (!q) return true;
+        const hay = `${t.username || ""} ${t.aweme_id || ""} ${t.raw || ""} ${t.provider || ""} ${k}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!isGroupedView) return filtered;
+
+      const grouped = new Map();
+      filtered.forEach(t => {
+        const key = t.target_id || `${t.kind || "follow"}:${t.username || t.aweme_id || t.raw}`;
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            ...t,
+            providers: [t.provider || "tikfollowers"],
+            api_total: Number(t.api_total || 0),
+            real_total: Number(t.real_total || 0),
+            last_real: Number(t.last_real || 0),
+            last_api: Number(t.last_api || 0),
+            ok: Number(t.ok || 0),
+            ready_at: Number(t.ready_at || 0)
+          });
+        } else {
+          const g = grouped.get(key);
+          g.providers.push(t.provider || "tikfollowers");
+          g.api_total += Number(t.api_total || 0);
+          g.real_total = Math.max(g.real_total, Number(t.real_total || 0));
+          g.cur_fl = Math.max(Number(g.cur_fl || 0), Number(t.cur_fl || 0));
+          g.last_real = Math.max(g.last_real, Number(t.last_real || 0));
+          g.last_api += Number(t.last_api || 0);
+          g.ok += Number(t.ok || 0);
+          g.ready_at = Math.min(g.ready_at || Infinity, Number(t.ready_at || 0));
+        }
+      });
+      return Array.from(grouped.values());
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("task-body");
+      const rows = getRowsForRender();
+
+      if (latestTasks.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="empty-state">
+              <div class="empty-box">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+                </div>
+                <div class="empty-title">Chưa có mục tiêu nào trong danh sách</div>
+                <div class="empty-desc">Nhập @username hoặc dán link video TikTok ở khung phía trên để bắt đầu theo dõi.</div>
+              </div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="empty-state">
+              <div class="empty-box">
+                <div class="empty-title">Không tìm thấy mục tiêu phù hợp</div>
+                <div class="empty-desc">Thử xóa từ khóa tìm kiếm hoặc chuyển bộ lọc sang "Tất cả".</div>
+              </div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      const nowServer = Date.now() / 1000 + serverClockOffset;
+
+      tbody.innerHTML = rows.map(t => {
+        const cleanUser = String(t.username || "").replace(/^@/, "");
+        const displayTitle = cleanUser ? `@${cleanUser}` : (t.aweme_id || t.raw || "-");
+        const initial = (cleanUser || t.kind || "T").charAt(0).toUpperCase();
+        const subText = t.aweme_id ? `Video ID: ${t.aweme_id}` : (t.kind === "follow" ? "Tài khoản TikTok" : "");
+        const extUrl = buildTargetUrl(t);
+        const copyVal = t.raw || displayTitle;
+
+        const provHtml = Array.isArray(t.providers)
+          ? `<div class="prov-stack">${t.providers.map(providerBadgeHtml).join("")}</div>`
+          : providerBadgeHtml(t.provider);
+
+        const readyAt = Number(t.ready_at || 0);
+        const remSec = Math.ceil(readyAt - nowServer);
+        let stateHtml = "";
+        if (!isServerRunning) {
+          stateHtml = `<span class="state-pill state-idle">Tạm dừng</span>`;
+        } else if (remSec > 0) {
+          stateHtml = `<span class="state-pill state-wait mono" data-ready-at="${readyAt}">⏳ ${formatCountdown(remSec)}</span>`;
+        } else {
+          stateHtml = `<span class="state-pill state-ready">⚡ Đang chạy</span>`;
+        }
+
+        const baseNum = Number(t.base_fl || 0);
+        const realGain = Number(t.real_total || 0);
+        const pct = baseNum > 0 && realGain > 0 ? `+${((realGain / baseNum) * 100).toFixed(1)}%` : "";
+        const lastReal = Number(t.last_real || 0);
+        const lastApi = Number(t.last_api || 0);
+
+        const nameHtml = extUrl
+          ? `<a class="target-name" href="${escapeHtml(extUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayTitle)}</a>`
+          : `<span class="target-name">${escapeHtml(displayTitle)}</span>`;
+
+        return `
+          <tr>
+            <td>${kindBadgeHtml(t.kind)}</td>
+            <td>
+              <div class="target-cell">
+                <div class="target-avatar">${escapeHtml(initial)}</div>
+                <div class="target-meta">
+                  <div class="target-name-row">
+                    ${nameHtml}
+                    <button class="mini-action" title="Sao chép mục tiêu" data-copy="${escapeHtml(copyVal)}" onclick="copyText(this.dataset.copy)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                  </div>
+                  ${subText ? `<span class="target-sub mono">${escapeHtml(subText)}</span>` : ""}
+                </div>
+              </div>
+            </td>
+            <td>${provHtml}</td>
+            <td>${stateHtml}</td>
+            <td class="mono num-right" style="color:var(--text-muted);">${fmt(t.base_fl)}</td>
+            <td class="mono num-right" style="font-weight:700;">${fmt(t.cur_fl)}</td>
+            <td class="num-right">
+              <div class="metric-stack">
+                <span class="mono gain-real">+${fmt(realGain)}</span>
+                ${(lastReal > 0 || pct) ? `<span class="delta-sub mono">${lastReal > 0 ? `+${fmt(lastReal)} mới` : ""}${lastReal > 0 && pct ? " · " : ""}${pct}</span>` : ""}
+              </div>
+            </td>
+            <td class="num-right">
+              <div class="metric-stack">
+                <span class="mono gain-api">+${fmt(t.api_total || 0)}</span>
+                ${lastApi > 0 ? `<span class="delta-sub mono">+${fmt(lastApi)} mới</span>` : ""}
+              </div>
+            </td>
+            <td class="num-right"><span class="ok-pill mono">${fmt(t.ok || 0)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Smooth 1-second live countdown ticker without hitting the network
+    setInterval(() => {
+      if (!isServerRunning) return;
+      const nowServer = Date.now() / 1000 + serverClockOffset;
+      document.querySelectorAll("[data-ready-at]").forEach(el => {
+        const readyAt = Number(el.getAttribute("data-ready-at") || 0);
+        const rem = Math.ceil(readyAt - nowServer);
+        if (rem <= 0) {
+          el.className = "state-pill state-ready";
+          el.removeAttribute("data-ready-at");
+          el.textContent = "⚡ Sẵn sàng";
+        } else {
+          el.textContent = `⏳ ${formatCountdown(rem)}`;
+        }
+      });
+    }, 1000);
+
+    async function loadStatus(manual = false) {
+      if (isDemoMode) {
+        if (manual) {
+          applyStatusPayload(getDemoData(), 1);
+          showToast("Đã làm mới dữ liệu Demo!", "ok");
+        }
+        return;
+      }
+
+      const refreshIcon = document.getElementById("refresh-icon");
+      if (manual) refreshIcon.classList.add("spin");
+
+      const badge = document.getElementById("status-badge");
+      const statusText = document.getElementById("status-text");
+      const t0 = performance.now();
+
+      try {
+        const res = await fetch(`${API_URL}/api/status`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const latency = Math.max(1, Math.round(performance.now() - t0));
+
+        applyStatusPayload(data, latency);
+        if (manual) showToast("Đã đồng bộ dữ liệu mới nhất!", "ok");
+      } catch (e) {
+        badge.className = "status-badge offline";
+        statusText.textContent = "Mất kết nối API";
+        document.getElementById("ping-latency").textContent = "· Offline";
+        if (latestTasks.length === 0) {
+          document.getElementById("task-body").innerHTML = `
+            <tr>
+              <td colspan="9" class="empty-state">
+                <div class="empty-box">
+                  <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </div>
+                  <div class="empty-title">Chưa kết nối được tới server.py</div>
+                  <div class="empty-desc">Kiểm tra server tại <span class="mono">${escapeHtml(API_URL)}</span> hoặc bấm nút <strong>Demo</strong> trên thanh tiêu đề để xem thử giao diện.</div>
+                </div>
+              </td>
+            </tr>`;
+        }
+        if (manual) showToast("Không kết nối được tới server.py", "err");
+      } finally {
+        if (manual) setTimeout(() => refreshIcon.classList.remove("spin"), 350);
+      }
+    }
+
+    async function startTool() {
+      if (isDemoMode) {
+        isServerRunning = true;
+        applyStatusPayload(getDemoData(), 1);
+        showToast("Demo: Đã mô phỏng bật tiến trình!", "ok");
+        return;
+      }
+      const mode = document.getElementById("mode").value;
+      const web = document.getElementById("web-provider").value;
+      const btn = document.getElementById("btn-start");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_URL}/api/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode, web })
+        });
+        const d = await res.json();
+        showToast(d.message || "Đã gửi lệnh bật tool", d.ok ? "ok" : "info");
+        loadStatus();
+      } catch (e) {
+        showToast("Lỗi kết nối server.py!", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function stopTool() {
+      if (isDemoMode) {
+        isServerRunning = false;
+        const payload = getDemoData();
+        payload.running = false;
+        applyStatusPayload(payload, 1);
+        showToast("Demo: Đã mô phỏng dừng tiến trình", "info");
+        return;
+      }
+      const btn = document.getElementById("btn-stop");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_URL}/api/stop`, { method: "POST" });
+        const d = await res.json();
+        showToast(d.message || "Đã gửi lệnh dừng tool", d.ok ? "ok" : "info");
+        loadStatus();
+      } catch (e) {
+        showToast("Lỗi kết nối server.py!", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function addTarget() {
+      const input = document.getElementById("target-input");
+      const rawInput = input.value.trim();
+      if (!rawInput) {
+        showToast("Bạn chưa nhập username hoặc link!", "err");
+        input.focus();
+        return;
+      }
+
+      const items = rawInput.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      if (isDemoMode) {
+        input.value = "";
+        detectInputKind("");
+        showToast(`Demo: Đã nhận ${items.length} mục tiêu mẫu!`, "ok");
+        return;
+      }
+
+      const btn = document.getElementById("btn-add");
+      btn.disabled = true;
+      let okCount = 0;
+      let lastMsg = "";
+      try {
+        for (const target of items) {
+          const res = await fetch(`${API_URL}/api/add`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ target })
+          });
+          const d = await res.json();
+          if (d.ok) okCount++;
+          lastMsg = d.message || lastMsg;
+        }
+        if (okCount > 0) {
+          input.value = "";
+          detectInputKind("");
+          showToast(items.length > 1 ? `Đã thêm ${okCount}/${items.length} mục tiêu vào danh sách!` : (lastMsg || "Đã thêm mục tiêu!"), "ok");
+        } else {
+          showToast(lastMsg || "Không thể thêm mục tiêu", "err");
+        }
+      } catch (e) {
+        showToast("Lỗi kết nối server.py!", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Keyboard Shortcuts: '/' focuses target input, 'R' refreshes status
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "/") {
+        e.preventDefault();
+        document.getElementById("target-input").focus();
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        loadStatus(true);
+      }
+    });
+
+    loadStatus();
+    setInterval(loadStatus, 3000);
+  </script>
+</body>
+</html>
