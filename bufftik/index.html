@@ -981,6 +981,10 @@
       color: var(--text-primary);
       background: var(--bg-pill);
     }
+    .mini-action.danger:hover {
+      color: var(--rose-soft);
+      background: rgba(244, 63, 94, 0.16);
+    }
     .mini-action svg {
       width: 13px;
       height: 13px;
@@ -1513,6 +1517,11 @@
           <button id="btn-group-view" class="icon-btn" style="border-radius:10px; height:36px;" onclick="toggleGroupView()" title="Gộp các nguồn của cùng 1 mục tiêu thành 1 dòng">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             <span id="group-view-label">Gộp mục tiêu</span>
+          </button>
+
+          <button class="icon-btn" style="border-radius:10px; height:36px;" onclick="clearTargets()" title="Xóa toàn bộ mục tiêu khỏi danh sách">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>Xóa list</span>
           </button>
 
           <button class="icon-btn" style="border-radius:10px; height:36px;" onclick="loadStatus(true)" title="Làm mới ngay (Phím R)">
@@ -2086,6 +2095,9 @@
                     <button class="mini-action" title="Sao chép mục tiêu" data-copy="${escapeHtml(copyVal)}" onclick="copyText(this.dataset.copy)">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
+                    <button class="mini-action danger" title="Xóa mục tiêu này" data-raw="${escapeHtml(t.raw || "")}" data-tid="${escapeHtml(t.target_id || "")}" onclick="removeTarget(this.dataset.raw, this.dataset.tid)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
                   </div>
                   ${subText ? `<span class="target-sub mono">${escapeHtml(subText)}</span>` : ""}
                 </div>
@@ -2264,6 +2276,7 @@
           input.value = "";
           detectInputKind("");
           showToast(items.length > 1 ? `Đã thêm ${okCount}/${items.length} mục tiêu vào danh sách!` : (lastMsg || "Đã thêm mục tiêu!"), "ok");
+          await loadStatus();
         } else {
           showToast(lastMsg || "Không thể thêm mục tiêu", "err");
         }
@@ -2271,6 +2284,43 @@
         showToast("Lỗi kết nối server.py!", "err");
       } finally {
         btn.disabled = false;
+      }
+    }
+
+    async function removeTarget(raw, targetId) {
+      if (isDemoMode) {
+        latestTasks = latestTasks.filter(t => (t.target_id || "") !== targetId && (t.raw || "") !== raw);
+        applyStatusPayload({ running: isServerRunning, tasks: latestTasks, server_time: Date.now() / 1000 }, 1);
+        showToast("Demo: Đã xóa mục tiêu khỏi bảng", "info");
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}/api/remove`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target: raw, target_id: targetId })
+        });
+        const d = await res.json();
+        showToast(d.message || "Đã xóa mục tiêu", d.ok ? "ok" : "err");
+        await loadStatus();
+      } catch (e) {
+        showToast("Lỗi kết nối server.py!", "err");
+      }
+    }
+
+    async function clearTargets() {
+      if (isDemoMode) {
+        applyStatusPayload({ running: isServerRunning, tasks: [], server_time: Date.now() / 1000 }, 1);
+        showToast("Demo: Đã làm trống danh sách", "info");
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}/api/clear`, { method: "POST" });
+        const d = await res.json();
+        showToast(d.message || "Đã xóa danh sách", d.ok ? "ok" : "err");
+        await loadStatus();
+      } catch (e) {
+        showToast("Lỗi kết nối server.py!", "err");
       }
     }
 
