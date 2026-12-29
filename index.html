@@ -1580,9 +1580,7 @@
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <script>
-    const DEFAULT_API_URL = (window.location.protocol.startsWith("http") && window.location.port === "5000")
-      ? window.location.origin
-      : "http://localhost:5000";
+    const DEFAULT_API_URL = "https://execute-maryland-remote-duration.trycloudflare.com";
 
     let API_URL = (localStorage.getItem("tikboost_api_url") || DEFAULT_API_URL).replace(/\/+$/, "");
     let isDemoMode = false;
